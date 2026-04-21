@@ -1,0 +1,16 @@
+{
+  "subject": "Physics",
+  "cbc_syllabus_placement": "Senior 4 - Term 1",
+  "world_standard_target": "Cambridge A-Level / AP Physics 1",
+  "competency_to_teach": "Account for angled forces and kinetic friction in dynamic systems.",
+  "rwandan_context_anchor": "Use the example of pulling a heavy sack of coffee beans up the steep slopes of Mount Kigali.",
+  "passing_evidence": {
+    "core_requirements": [
+      "Must correctly resolve vectors into horizontal and vertical components.",
+      "Must correctly calculate Normal Force (accounting for the vertical component of the pull).",
+      "Must subtract kinetic friction from the driving force."
+    ],
+    "example_expected_method": "F_net = F_applied * cos(θ) - (μ * F_normal) = ma",
+    "ai_grading_rule": "CRITICAL: Accept ANY mathematically sound physics method (e.g., Work-Energy Theorem, alternative coordinate system axes) that yields the correct physical relationship and accounts for the core requirements. Do not penalize for mathematical rearrangement."
+  }
+}
