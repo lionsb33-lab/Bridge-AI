@@ -1,17 +1,22 @@
-# bridge_ai
+# Bridge-AI 🌉🤖
 
-A new Flutter project.
+### 🚧 Project Status: Under Construction
+**Bridge-AI** is a personal AI tutor platform designed to support students at all levels—from toddlers and nursery learners to higher education students.
 
-## Getting Started
+## 🎯 The Mission
+To provide a customized, intelligent learning bridge that adapts to the student's current level, making education more accessible and personalized through AI.
 
-This project is a starting point for a Flutter application.
+## 🛠 Project Structure (Flutter)
+- **lib/**: Contains the core logic and tutoring modules.
+- **AI Integration**: Powered by intelligent tutoring algorithms.
+- **Multi-Platform**: Designed to run on Android, iOS, and Web.
 
-A few resources to get you started if this is your first Flutter project:
+## 🚀 Current Roadmap
+- [x] Initial Repository Setup
+- [x] Project Architecture Defined
+- [ ] UI/UX Design for Early Learners
+- [ ] Gemini API Integration for Tutoring
+- [ ] Higher Education Resource Modules
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+---
+*Building the future of personalized education.*

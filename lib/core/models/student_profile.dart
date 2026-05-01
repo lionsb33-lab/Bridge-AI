@@ -10,6 +10,24 @@ class TopicMastery {
     this.worldStandardScore = 0.0,
     this.needsFollowUp = false,
   });
+
+  // --- DATABASE TRANSLATOR (JSON to DART) ---
+  factory TopicMastery.fromJson(Map<String, dynamic> json) {
+    return TopicMastery(
+      topicName: json['topicName'] ?? '',
+      subject: json['subject'] ?? '',
+      worldStandardScore: (json['worldStandardScore'] ?? 0.0).toDouble(),
+      needsFollowUp: json['needsFollowUp'] ?? false,
+    );
+  }
+
+  // --- DATABASE TRANSLATOR (DART to JSON) ---
+  Map<String, dynamic> toJson() => {
+    'topicName': topicName,
+    'subject': subject,
+    'worldStandardScore': worldStandardScore,
+    'needsFollowUp': needsFollowUp,
+  };
 }
 
 class StudentProfile {
@@ -19,8 +37,6 @@ class StudentProfile {
   int globalPhysicsElo;
   int globalMathElo;
   bool isProTier; 
-
-  // ADD THIS LINE:
   List<TopicMastery> topicHistory;
 
   StudentProfile({
@@ -30,6 +46,32 @@ class StudentProfile {
     this.globalPhysicsElo = 1000, 
     this.globalMathElo = 1000,
     this.isProTier = false, 
-    this.topicHistory = const [], // Initialize empty
+    this.topicHistory = const [],
   });
+
+  // --- DATABASE TRANSLATOR (JSON to DART) ---
+  factory StudentProfile.fromJson(Map<String, dynamic> json) {
+    return StudentProfile(
+      studentId: json['studentId'] ?? '',
+      location: json['location'] ?? 'Kigali, Rwanda',
+      localCurriculum: json['localCurriculum'] ?? 'Rwanda CBC',
+      globalPhysicsElo: json['globalPhysicsElo'] ?? 1000,
+      globalMathElo: json['globalMathElo'] ?? 1000,
+      isProTier: json['isProTier'] ?? false,
+      topicHistory: (json['topicHistory'] as List<dynamic>?)
+              ?.map((e) => TopicMastery.fromJson(e))
+              .toList() ?? [],
+    );
+  }
+
+  // --- DATABASE TRANSLATOR (DART to JSON) ---
+  Map<String, dynamic> toJson() => {
+    'studentId': studentId,
+    'location': location,
+    'localCurriculum': localCurriculum,
+    'globalPhysicsElo': globalPhysicsElo,
+    'globalMathElo': globalMathElo,
+    'isProTier': isProTier,
+    'topicHistory': topicHistory.map((e) => e.toJson()).toList(),
+  };
 }

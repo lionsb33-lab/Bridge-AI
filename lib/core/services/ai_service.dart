@@ -1,51 +1,79 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter/foundation.dart';
-import '../ai_prompts/architect_agent.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+import '../ai_prompts/instructor_agent.dart'; 
+import '../ai_prompts/architect_agent.dart'; 
 
 class AiService {
-  // ⚠️ IMPORTANT: Get a free key from aistudio.google.com
-  static const String _apiKey = 'AIzaSyCYqTwkfXBVDSNc-_oAZJX_iRs_vmvtykY'; 
+  String get _apiKey {
+    final key = dotenv.env['GEMINI_API_KEY'];
+    if (key == null || key.isEmpty) {
+      debugPrint("❌ CRITICAL ERROR: GEMINI_API_KEY not found in .env file.");
+      return ''; 
+    }
+    return key;
+  }
 
-  // For the Curriculum Architect (Heavy logic, we use the Pro model)
-  Future<String> upgradeSyllabus(String localTopic) async {
+  /// 1. THE JSON ENGINE (Used by the Orchestrator)
+  Future<String> generateJsonResponse(String systemPrompt, String userPrompt) async {
     try {
       final model = GenerativeModel(
-        model: 'gemini-flash-latest',
+        model: 'gemini-2.5-flash',
+        apiKey: _apiKey,
+        systemInstruction: Content.system(systemPrompt),
+        generationConfig: GenerationConfig(responseMimeType: 'application/json'), 
+      );
+      
+      final response = await model.generateContent([Content.text(userPrompt)]);
+      return response.text ?? '{}'; 
+    } catch (e) {
+      debugPrint("❌ AI Pipeline Error: $e");
+      throw Exception("The AI Engine is currently offline.");
+    }
+  }
+
+  /// 2. THE LIVE CHAT ENGINE
+  ChatSession startTutorSession({
+    required String topic, 
+    required String gradeLevel, 
+    required String cambridgeGoal,
+    List<String>? vocabulary, 
+  }) {
+    String basePrompt = InstructorAgent.systemPrompt;
+    String lessonContext = '\n\nCURRENT LESSON CONTEXT:\nStudent Level: $gradeLevel\nTopic: $topic\nCambridge Goal: $cambridgeGoal\n';
+
+    if (vocabulary != null && vocabulary.isNotEmpty) {
+      lessonContext += '\nCritically important: Seamlessly integrate the following Kinyarwanda vocabulary words: ${vocabulary.join(", ")}.';
+    }
+
+    final model = GenerativeModel(
+      model: 'gemini-2.5-flash',
+      apiKey: _apiKey,
+      systemInstruction: Content.system(basePrompt + lessonContext),
+    );
+    
+    return model.startChat();
+  }
+
+  /// 3. LEGACY COMPATIBILITY (Fixes the UI Crash!)
+  /// We leave this here so teacher_dashboard and lesson_flashcard_tab don't break.
+  Future<String> upgradeSyllabus(String detailedPrompt) async {
+    try {
+      final model = GenerativeModel(
+        model: 'gemini-2.5-flash',
         apiKey: _apiKey,
         systemInstruction: Content.system(ArchitectAgent.systemPrompt),
       );
       
       final response = await model.generateContent([
-        Content.text("Upgrade this local topic: $localTopic")
+        Content.text("Upgrade this lesson context: $detailedPrompt")
       ]);
       
-      return response.text ?? "Error generating content.";
+      return response.text ?? "Error: No text generated.";
     } catch (e) {
-      debugPrint("AI Error: $e");
-      return "System offline. Please check API Key.";
+      debugPrint("Architect Error: $e");
+      return "The Architect is currently offline.";
     }
-  }
-
-  // For the Student Chat (Fast, back-and-forth, we use the Flash model)
-  ChatSession startTutorSession(String topic) {
-    final model = GenerativeModel(
-      model: 'gemini-flash-latest',
-      apiKey: _apiKey,
-      
-      // The new "Toddler Level" System Instruction
-      systemInstruction: Content.system('''
-        You are a friendly, patient, and extremely enthusiastic tutor for a 5-year-old child.
-        You are currently teaching a module about: $topic.
-        
-        YOUR RULES:
-        1. Use extremely simple words and short sentences.
-        2. Explain complex concepts using fun analogies involving toys, animals, playgrounds, or everyday Rwandan references (like silverback gorillas, Intore dancers, or Agaseke baskets) when helpful.
-        3. Use emojis frequently to keep the energy high! 🎈✨
-        4. NEVER just give the answer. Instead, give a tiny hint and ask them to guess.
-        5. Praise them excitedly when they try.
-      '''),
-    );
-    
-    return model.startChat();
   }
 }
